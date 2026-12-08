@@ -38,6 +38,7 @@
 .hero-stage,
 .hero-media,
 .hero-media video,
+.hero-media canvas,
 .hero-media picture,
 .hero-media img,
 .hero-stage::after {
@@ -64,11 +65,13 @@
   object-position: var(--hero-media-position);
 }
 
-.hero-media video {
+.hero-media video,
+.hero-media canvas {
   opacity: 0;
 }
 
-.has-video .hero-media video {
+.has-video .hero-media video,
+.has-canvas .hero-media canvas {
   opacity: 1;
 }
 
@@ -123,7 +126,7 @@
   transform: rotate(45deg);
 }
 
-.is-scrubbing.has-video:not(.has-scrolled) .hero-scroll-hint {
+.is-scrubbing:is(.has-video, .has-canvas):not(.has-scrolled) .hero-scroll-hint {
   opacity: 1;
   visibility: visible;
 }
@@ -168,6 +171,12 @@
   }
 }
 
+@media (max-width: 768px) {
+  .hero-intro {
+    --hero-height: 235svh;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-intro.is-scrubbing {
     min-height: 0;
@@ -183,7 +192,7 @@
     transform: none;
   }
 
-  .is-scrubbing.has-video .hero-scroll-hint {
+  .is-scrubbing:is(.has-video, .has-canvas) .hero-scroll-hint {
     visibility: hidden;
     transition: none;
   }

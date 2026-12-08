@@ -12,6 +12,7 @@ const types = {
   '.jpg': 'image/jpeg',
   '.pdf': 'application/pdf',
   '.mp4': 'video/mp4',
+  '.webp': 'image/webp',
 };
 
 function parseRange(value, size) {
