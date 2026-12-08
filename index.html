@@ -8,7 +8,9 @@
 <title>Brasa 65 | Cortes tradicionais em São Paulo</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Playfair+Display:ital,wght@0,600;0,700;1,600&amp;display=swap">
 <link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./hero.css">
 <script src="./app.js" defer></script>
+<script type="module" src="./hero.js"></script>
 </head>
 <body id="inicio">
 <header class="header"><div class="wrap nav">
@@ -17,15 +19,26 @@
 <a class="button small" href="#reservar">Reservar mesa</a>
 </div></header>
 <main>
-<section class="wrap hero">
-<div>
+<section class="hero-intro" aria-labelledby="hero-title">
+<div class="hero">
+<div class="wrap"><div class="hero-copy">
 <p class="eyebrow">Churrascaria em São Paulo</p>
-<h1>Cortes tradicionais.<br><em>Brasa acesa.</em></h1>
+<h1 id="hero-title">Cortes tradicionais.<br><em>Brasa acesa.</em></h1>
 <p class="intro">Churrasco para reunir a família e os amigos, com chopp, drinks e espaço para a criançada.</p>
 <div class="actions"><a class="button" href="#reservar">Reservar mesa</a><a class="button outline" href="#cardapio">Ver cardápio</a></div>
 <ul class="perks"><li>Chopp e drinks</li><li>Área kids</li><li>Pet friendly</li></ul>
+</div></div>
+<div class="hero-stage" aria-hidden="true">
+<div class="hero-media">
+<picture>
+<source media="(prefers-reduced-motion: reduce)" srcset="./assets/video-poster.jpg">
+<img src="./assets/video-start.jpg" alt="" fetchpriority="high">
+</picture>
+<video src="./assets/video_1.mp4" muted playsinline preload="auto" tabindex="-1" disablepictureinpicture></video>
 </div>
-<figure class="hero-image"><img src="./assets/menu-1068.jpg" alt="Cortes grelhados servidos em chapa de ferro" fetchpriority="high"></figure>
+</div>
+<p class="hero-scroll-hint">Role para ver os cortes</p>
+</div>
 </section>
 <section class="surface" id="cardapio"><div class="wrap section">
 <p class="eyebrow">Cardápio</p>
