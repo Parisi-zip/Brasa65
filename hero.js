@@ -3,7 +3,6 @@ import { createFrameSequence } from './hero-frames.js';
 const settings = {
   endTime: 7.5,
   damping: 15,
-  mobileEase: 0.15,
   seekThreshold: 0.015,
   reducedMotionProgress: 0.6,
   useCanvasOnDesktop: false,
@@ -20,7 +19,7 @@ function mountHeroIntro(section) {
   const video = stage.querySelector('video');
   const canvas = stage.querySelector('canvas');
   const header = document.querySelector('.header');
-  const mobile = matchMedia('(max-width: 768px)');
+  const mobile = matchMedia('(max-width: 767px)');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const events = new AbortController();
   const passive = { passive: true, signal: events.signal };
@@ -41,17 +40,33 @@ function mountHeroIntro(section) {
   let videoFailed = false;
 
   function schedule() {
-    if (!frame && !document.hidden && !events.signal.aborted) {
+    if (!mobile.matches && !frame && !document.hidden && !events.signal.aborted) {
       frame = requestAnimationFrame(update);
     }
   }
 
   function onScroll() {
     scrollDirty = true;
-    if (scrub) schedule();
+    schedule();
+  }
+
+  function setScrub(enabled) {
+    if (scrub === enabled) return;
+    scrub = enabled;
+    section.classList.toggle('is-scrubbing', scrub);
+    if (scrub) window.addEventListener('scroll', onScroll, passive);
+    else window.removeEventListener('scroll', onScroll);
+  }
+
+  function measureHeader() {
+    section.style.setProperty('--hero-nav-height', header.offsetHeight + 'px');
   }
 
   function onLayout() {
+    if (mobile.matches) {
+      measureHeader();
+      return;
+    }
     layoutDirty = true;
     schedule();
   }
@@ -69,24 +84,39 @@ function mountHeroIntro(section) {
 
   function selectRenderer() {
     const still = reducedMotion.matches;
-    const useCanvas = !canvasFailed && (mobile.matches || settings.useCanvasOnDesktop || still);
-    const next = useCanvas ? (still ? 'still' : 'frames') : 'video';
+    const useCanvas = !canvasFailed && (settings.useCanvasOnDesktop || still);
+    const next = mobile.matches ? 'playback' : useCanvas ? (still ? 'still' : 'frames') : 'video';
     if (next === renderer) {
       onLayout();
       return;
     }
 
-    const hadVideo = renderer === 'video';
+    const hadVideo = renderer === 'video' || renderer === 'playback';
     renderer = next;
     section.classList.remove('has-video', 'has-canvas');
     frameSequence?.dispose();
     frameSequence = undefined;
 
-    if (renderer === 'video') {
+    const playback = renderer === 'playback';
+    video.autoplay = playback;
+    video.loop = playback;
+
+    if (renderer === 'video' || playback) {
       videoFailed = false;
       video.muted = true;
-      video.src = video.dataset.src;
-      video.pause();
+      if (!hadVideo || video.error) video.src = video.dataset.src;
+
+      if (playback) {
+        setScrub(false);
+        cancelAnimationFrame(frame);
+        frame = previousTime = 0;
+        currentProgress = null;
+        section.classList.remove('has-scrolled');
+        onVideoReady();
+        void video.play().catch(() => {});
+      } else {
+        video.pause();
+      }
     } else {
       // Leave the MP4 off the network while the WebP sequence is active.
       if (hadVideo) unloadVideo();
@@ -101,12 +131,11 @@ function mountHeroIntro(section) {
   }
 
   function measure() {
-    section.style.setProperty('--hero-nav-height', header.offsetHeight + 'px');
+    measureHeader();
 
     const style = getComputedStyle(stage);
     const requiredHeight = copy.offsetHeight + parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
-    scrub = !reducedMotion.matches && !videoFailed && requiredHeight <= parseFloat(style.minHeight) + 1;
-    section.classList.toggle('is-scrubbing', scrub);
+    setScrub(!reducedMotion.matches && !videoFailed && requiredHeight <= parseFloat(style.minHeight) + 1);
     scrollDistance = Math.max(1, section.offsetHeight - stage.offsetHeight);
     frameSequence?.resize();
     layoutDirty = false;
@@ -128,6 +157,8 @@ function mountHeroIntro(section) {
 
   function update(now) {
     frame = 0;
+    if (mobile.matches) return;
+
     if (layoutDirty) measure();
     if (scrollDirty) {
       targetProgress = scrub ? clampProgress(-section.getBoundingClientRect().top / scrollDistance) : 0;
@@ -136,9 +167,7 @@ function mountHeroIntro(section) {
     }
 
     const elapsed = previousTime ? Math.min((now - previousTime) / 1000, 0.05) : 1 / 60;
-    const factor = mobile.matches
-      ? 1 - Math.pow(1 - settings.mobileEase, elapsed * 60)
-      : 1 - Math.exp(-settings.damping * elapsed);
+    const factor = 1 - Math.exp(-settings.damping * elapsed);
     if (currentProgress === null || !scrub) currentProgress = targetProgress;
     else currentProgress += (targetProgress - currentProgress) * factor;
 
@@ -165,7 +194,7 @@ function mountHeroIntro(section) {
     observer.disconnect();
     cancelAnimationFrame(frame);
     frameSequence?.dispose();
-    if (renderer === 'video') unloadVideo();
+    if (renderer === 'video' || renderer === 'playback') unloadVideo();
     section.classList.remove('is-scrubbing', 'has-video', 'has-canvas', 'has-scrolled');
   }
 
@@ -178,22 +207,29 @@ function mountHeroIntro(section) {
     }
   }
 
+  function onVideoReady() {
+    if (renderer === 'playback') {
+      if (video.readyState >= 2 && !videoFailed) section.classList.add('has-video');
+      return;
+    }
+    schedule();
+  }
+
   const observer = new ResizeObserver(onLayout);
   observer.observe(header);
   observer.observe(copy);
   observer.observe(canvas.parentElement);
 
-  window.addEventListener('scroll', onScroll, passive);
   window.addEventListener('resize', onLayout, passive);
   mobile.addEventListener('change', selectRenderer, listeners);
   reducedMotion.addEventListener('change', selectRenderer, listeners);
   document.addEventListener('visibilitychange', onVisibility, listeners);
   video.addEventListener('loadedmetadata', schedule, listeners);
-  video.addEventListener('loadeddata', schedule, listeners);
-  video.addEventListener('canplay', schedule, listeners);
+  video.addEventListener('loadeddata', onVideoReady, listeners);
+  video.addEventListener('canplay', onVideoReady, listeners);
   video.addEventListener('seeked', schedule, listeners);
   video.addEventListener('error', () => {
-    if (renderer !== 'video') return;
+    if (renderer !== 'video' && renderer !== 'playback') return;
     videoFailed = true;
     section.classList.remove('has-video');
     onLayout();

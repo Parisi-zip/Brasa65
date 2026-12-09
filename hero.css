@@ -173,12 +173,6 @@
   }
 }
 
-@media (max-width: 768px) {
-  .hero-intro {
-    --hero-height: 235svh;
-  }
-}
-
 @media (max-width: 385px) {
   .hero-intro {
     --hero-copy-space: 27.75rem;
@@ -191,7 +185,7 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (max-width: 767px), (prefers-reduced-motion: reduce) {
   .hero-intro.is-scrubbing {
     min-height: 0;
   }
