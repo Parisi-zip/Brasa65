@@ -88,7 +88,7 @@
 }
 
 .hero-intro h1 {
-  font-size: clamp(3rem, 6.8vw, 6.75rem);
+  font-size: clamp(3rem, 5.65vw, 5.75rem);
 }
 
 .is-scrubbing .hero-copy {
@@ -136,6 +136,8 @@
     --hero-height: 340svh;
     --hero-viewport: 100svh;
     --hero-nav-height: 113px;
+    --hero-copy-space: 24.75rem;
+    --hero-media-height: clamp(7rem, var(--hero-viewport) - var(--hero-nav-height) - var(--hero-copy-space), min(54svh, 86vw + 1.5rem));
     --hero-media-left: 5%;
     --hero-media-position: 44% 53%;
     --hero-media-blend: linear-gradient(90deg, transparent, #000 24%);
@@ -144,12 +146,12 @@
 
   .hero-intro .hero {
     align-items: end;
-    padding-block: calc(var(--hero-nav-height) + 1.25rem) clamp(3.75rem, 7svh, 5rem);
+    padding-block: calc(var(--hero-nav-height) + var(--hero-media-height) + .6rem) clamp(4.25rem, 8svh, 5rem);
   }
 
   .hero-media {
     top: var(--hero-nav-height);
-    height: min(54%, 86vw + 1.5rem);
+    height: var(--hero-media-height);
     mask-image:
       var(--hero-media-blend),
       linear-gradient(0deg, transparent, #000 36%);
@@ -174,6 +176,18 @@
 @media (max-width: 768px) {
   .hero-intro {
     --hero-height: 235svh;
+  }
+}
+
+@media (max-width: 385px) {
+  .hero-intro {
+    --hero-copy-space: 27.75rem;
+  }
+}
+
+@media (max-width: 350px) {
+  .hero-intro {
+    --hero-copy-space: 30rem;
   }
 }
 
